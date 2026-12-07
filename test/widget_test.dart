@@ -1,30 +1,51 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shelf_app/models/book.dart';
+import 'package:shelf_app/viewmodels/search_viewmodel.dart';
+import 'package:shelf_app/viewmodels/shelf_viewmodel.dart';
+import 'package:shelf_app/views/search_screen.dart';
+import 'package:shelf_app/views/shelf_screen.dart';
+import 'package:shelf_app/views/widgets/book_card.dart';
+import 'package:shelf_app/views/widgets/state_views.dart';
+import 'fakes.dart';
 
-import 'package:shelf_app/main.dart';
+const _dune = Book(key: '/works/OL1W', title: 'Dune', authors: ['Frank Herbert']);
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('BookCard shows the title and author', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: BookCard(book: _dune, heroTag: 'test')),
+    ));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Dune'), findsOneWidget);
+    expect(find.text('Frank Herbert'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('search screen shows the error view with Retry', (tester) async {
+    final vm = SearchViewModel(FakeService((_) async => throw Exception('boom')));
+    await tester.pumpWidget(ChangeNotifierProvider.value(
+      value: vm,
+      child: const MaterialApp(home: SearchScreen()),
+    ));
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.runAsync(() => vm.search('dune'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Something went wrong'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+  });
+
+  testWidgets('empty shelf shows the empty message', (tester) async {
+    final vm = ShelfViewModel(FakeStorage());
+    await tester.runAsync(() => vm.load());
+
+    await tester.pumpWidget(ChangeNotifierProvider.value(
+      value: vm,
+      child: const MaterialApp(home: ShelfScreen()),
+    ));
+
+    expect(find.text('Nothing to read yet'), findsOneWidget);
+    expect(find.byType(MessageView), findsOneWidget);
   });
 }
