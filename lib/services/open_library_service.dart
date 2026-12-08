@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../models/book.dart';
 
-// Top-level so compute() can run it on a background isolate.
+
 List<Book> _parseBooks(String body) {
   final json = jsonDecode(body) as Map<String, dynamic>;
   return (json['docs'] as List)

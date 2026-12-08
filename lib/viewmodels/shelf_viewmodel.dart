@@ -50,7 +50,7 @@ class ShelfViewModel extends ChangeNotifier {
     return true;
   }
 
-  /// Moves a book to the front of [to]. Also used for undo.
+  
   Future<void> move(Book book, ShelfList to) async {
     final want = _state.wantToRead.where((b) => b.key != book.key).toList();
     final done = _state.finished.where((b) => b.key != book.key).toList();

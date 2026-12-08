@@ -76,7 +76,7 @@ flutter run
 ```
 
 
-To regenerate the launch screen after changing the image:
+To regenerate the launch screen after changing the image:q
 
 ```bash
 dart run flutter_native_splash:create
